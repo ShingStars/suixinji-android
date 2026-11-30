@@ -4,7 +4,7 @@
 
 ## 结论
 
-首版 iOS 应用已在 GitHub Actions 的 macOS 模拟器上完成构建、单元测试与 UI 流程测试，最近一次全绿运行：[46408444740](https://github.com/ShingStars/suixinji-android/actions/runs/46408444740)。
+首版 iOS 应用已在 GitHub Actions 的 macOS 模拟器上完成构建、单元测试与 UI 流程测试，最近一次全绿运行：[46408444740](https://github.com/ShingStars/suixinji-android/actions/runs/46408444740)。合并到 `main` 后的运行 [46413312764](https://github.com/ShingStars/suixinji-android/actions/runs/46413312764) 同样全绿。
 
 - 32 项测试全部通过：核心包 21 项、应用单元 9 项、UI 2 项。
 - App job 5 分 0 秒；Core job 1 分 40 秒。

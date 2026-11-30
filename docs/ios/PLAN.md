@@ -119,4 +119,4 @@ ios/
   - 备份只验证 Android→iOS，未做 iOS→Android；
   - 没有真机签名与 App Store 交付。
 - 验收截图：`docs/screenshots/ios-today.png`、`docs/screenshots/ios-timetable.png`；报告：`docs/ios/TEST_REPORT.md`。
-- 回退：保留 `ios/app` 与里程碑 tag；`main` 使用 merge commit，不改写历史。
+- 已以 merge commit `eab3371` 合入 `main`，合并后的 CI 运行 `46413312764` 全绿；回退保留 `ios/app` 与里程碑 tag，不改写历史。
