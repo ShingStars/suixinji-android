@@ -44,6 +44,12 @@ final class AppStore: ObservableObject {
         return directory.appendingPathComponent("data.json")
     }
 
+    var dataDirectory: URL { fileURL.deletingLastPathComponent() }
+
+    var attachmentsDirectory: URL {
+        dataDirectory.appendingPathComponent("attachments", isDirectory: true)
+    }
+
     var today: Day { .today() }
 
     var elapsedMillis: Int64 {
@@ -58,6 +64,41 @@ final class AppStore: ObservableObject {
         } catch {
             errorMessage = "保存失败：\(error.localizedDescription)"
         }
+    }
+
+    // MARK: - Backup
+
+    func makeBackup(password: String) throws -> Data {
+        var names = Set(data.diaries.flatMap(\.images))
+        if let avatar = data.settings.avatar {
+            names.insert(avatar)
+        }
+        var images: [String: Data] = [:]
+        for name in names {
+            let url = attachmentsDirectory.appendingPathComponent(name)
+            guard let bytes = try? Data(contentsOf: url) else {
+                throw BackupError.validation("图片文件缺失：\(name)")
+            }
+            images[name] = bytes
+        }
+        return try BackupService.makeEncryptedBackup(data: data, images: images, password: password)
+    }
+
+    func restoreBackup(_ encrypted: Data, password: String) throws {
+        let (restored, images, _) = try BackupService.restore(encrypted: encrypted, password: password)
+        let manager = FileManager.default
+        try? manager.createDirectory(
+            at: attachmentsDirectory,
+            withIntermediateDirectories: true
+        )
+        for (name, bytes) in images {
+            try bytes.write(
+                to: attachmentsDirectory.appendingPathComponent(name),
+                options: .atomic
+            )
+        }
+        data = restored
+        save()
     }
 
     // MARK: - Events

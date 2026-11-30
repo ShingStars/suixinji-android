@@ -23,7 +23,7 @@ enum NotificationScheduler {
         let today = Day.today()
 
         for offset in 0..<60 {
-            guard let day = today.adding(days: offset) else { continue }
+            let day = today.adding(days: offset)
             for item in Rules.agenda(data, on: day) {
                 guard !item.complete,
                       item.reminder >= 0,

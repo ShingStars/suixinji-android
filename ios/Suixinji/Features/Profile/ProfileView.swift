@@ -8,6 +8,7 @@ struct ProfileView: View {
     @State private var showProfileEditor = false
     @State private var showTimetable = false
     @State private var showFocusSettings = false
+    @State private var showBackup = false
     @State private var message: String?
     @State private var notificationStatus = "检查中"
     @AppStorage("ios.appLock") private var appLockEnabled = false
@@ -140,9 +141,13 @@ struct ProfileView: View {
                 Divider().overlay(Theme.line)
 
                 Button {
-                    message = "iOS 版备份正在接入，会兼容 Android 的 .sxj 文件。"
+                    showBackup = true
                 } label: {
-                    ProfileRow(icon: "externaldrive", title: "备份与恢复", value: "即将接入")
+                    ProfileRow(
+                        icon: "externaldrive",
+                        title: "备份与恢复",
+                        value: "兼容 Android .sxj"
+                    )
                 }
                 .buttonStyle(.plain)
 
@@ -171,6 +176,9 @@ struct ProfileView: View {
         }
         .sheet(isPresented: $showFocusSettings) {
             FocusSettingsView()
+        }
+        .sheet(isPresented: $showBackup) {
+            BackupSheet()
         }
         .alert("提示", isPresented: messageBinding) {
             Button("好", role: .cancel) { message = nil }

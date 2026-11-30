@@ -279,7 +279,6 @@ public enum BackupService {
                         throw BackupError.validation("头像附件不完整")
                     }
                 }
-                value.avatar = value.avatar
                 settings = value
             case "timer":
                 continue
@@ -435,6 +434,6 @@ private struct DataReader {
 private extension Data {
     mutating func append(bigEndian value: Int32) {
         var big = value.bigEndian
-        withUnsafeBytes(of: &big) { append(contentsOf: $0) }
+        Swift.withUnsafeBytes(of: &big) { append(contentsOf: $0) }
     }
 }
