@@ -10,9 +10,15 @@ let package = Package(
     products: [
         .library(name: "SuixinjiCore", targets: ["SuixinjiCore"])
     ],
+    dependencies: [
+        .package(url: "https://github.com/weichsel/ZIPFoundation.git", from: "0.9.19")
+    ],
     targets: [
         .target(
             name: "SuixinjiCore",
+            dependencies: [
+                .product(name: "ZIPFoundation", package: "ZIPFoundation")
+            ],
             path: "Sources/SuixinjiCore"
         ),
         .testTarget(
