@@ -12,6 +12,7 @@ struct TimetableView: View {
     @State private var showCourseEditor = false
     @State private var editingCourse: Course?
     @State private var showImporter = false
+    @State private var showHTMLImporter = false
     @State private var message: String?
 
     private var terms: [Term] { store.data.terms }
@@ -77,6 +78,11 @@ struct TimetableView: View {
                             } label: {
                                 Label("导入 CSV", systemImage: "square.and.arrow.down")
                             }
+                            Button {
+                                showHTMLImporter = true
+                            } label: {
+                                Label("导入 HTML", systemImage: "safari")
+                            }
                         }
                     } label: {
                         Image(systemName: "plus")
@@ -106,6 +112,13 @@ struct TimetableView: View {
                 allowsMultipleSelection: false
             ) { result in
                 handleImport(result)
+            }
+            .fileImporter(
+                isPresented: $showHTMLImporter,
+                allowedContentTypes: [.html, .plainText],
+                allowsMultipleSelection: false
+            ) { result in
+                handleHTMLImport(result)
             }
             .onAppear(perform: prepare)
         }
@@ -231,8 +244,35 @@ struct TimetableView: View {
         }
     }
 
-    private func importRows(_ rows: [CourseCSVRow]) {
-        guard let term else { return }
+    private func handleHTMLImport(_ result: Result<[URL], Error>) {
+        switch result {
+        case .failure(let error):
+            message = "读取文件失败：\(error.localizedDescription)"
+        case .success(let urls):
+            guard let url = urls.first else { return }
+            let accessing = url.startAccessingSecurityScopedResource()
+            defer {
+                if accessing { url.stopAccessingSecurityScopedResource() }
+            }
+            do {
+                let data = try Data(contentsOf: url)
+                guard let text = String(data: data, encoding: .utf8) else {
+                    message = "HTML 需要用 UTF-8 编码保存。"
+                    return
+                }
+                let rows = try HTMLCourseImport.parse(text)
+                guard !rows.isEmpty else {
+                    message = "没有识别到课程，请确认表格包含课程、星期和节次。"
+                    return
+                }
+                importRows(rows)
+            } catch {
+                message = error.localizedDescription
+            }
+        }
+    }
+
+    private func importRows(_ rows: [CourseCSVRow]) {        guard let term else { return }
         var added = 0
         var skipped = 0
 

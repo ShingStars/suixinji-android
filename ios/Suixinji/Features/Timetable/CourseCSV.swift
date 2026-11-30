@@ -196,7 +196,7 @@ enum CourseCSV {
         return record[index]
     }
 
-    private static func weekday(_ value: String) -> Int? {
+    static func weekday(_ value: String) -> Int? {
         let clean = value.trimmingCharacters(in: .whitespacesAndNewlines)
         if let number = Int(clean), (1...7).contains(number) {
             return number
