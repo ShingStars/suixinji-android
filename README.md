@@ -1,6 +1,14 @@
 # 随心记
 
-面向个人学习、工作与生活的原生 Android 应用。支持 Android 10（API 29）及以上手机，包含日历、日程、图文日记、习惯打卡、番茄钟与学期课程表。
+面向个人学习、工作与生活的原生应用。Android 版支持 Android 10（API 29）及以上手机；iOS 版使用 SwiftUI，支持 iOS 17 及以上。两端均包含日历、日程、图文日记、习惯打卡、番茄钟与学期课程表。
+
+## iOS 版
+
+原生 SwiftUI 版位于 [`ios/`](ios/README.md)，与 Android 版共用同一套数据模型、规则和 `.sxj` 备份格式。当前 1.0.0 为**模拟器验收版**：GitHub Actions 的 macOS 构建与 32 项测试全部通过，尚未生成签名 IPA，也未上架 App Store，不能直接安装到 iPhone。
+
+- 已实现：五个主模块、课程表（CSV 导入）、提醒、应用锁、加密备份、深色模式、日记图片与头像。
+- 首版限制：课程表暂只支持 CSV，不含 HTML 文件与多校网页导入；不含农历/节假日、回收站与课程表分享图。
+- 证据：[iOS 测试报告](docs/ios/TEST_REPORT.md)；截图：[今天](docs/screenshots/ios-today.png)、[课程表](docs/screenshots/ios-timetable.png)。
 
 ## 安装与使用
 
