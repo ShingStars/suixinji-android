@@ -1,4 +1,5 @@
 import SwiftUI
+import SuixinjiCore
 
 enum AppTab: String, CaseIterable, Identifiable {
     case today
@@ -11,36 +12,27 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .today:
-            return "今天"
-        case .calendar:
-            return "日历"
-        case .records:
-            return "记录"
-        case .focus:
-            return "专注"
-        case .profile:
-            return "我的"
+        case .today: return "今天"
+        case .calendar: return "日历"
+        case .records: return "记录"
+        case .focus: return "专注"
+        case .profile: return "我的"
         }
     }
 
     var symbol: String {
         switch self {
-        case .today:
-            return "sun.max"
-        case .calendar:
-            return "calendar"
-        case .records:
-            return "book.closed"
-        case .focus:
-            return "hourglass"
-        case .profile:
-            return "person"
+        case .today: return "sun.max"
+        case .calendar: return "calendar"
+        case .records: return "book.closed"
+        case .focus: return "hourglass"
+        case .profile: return "person"
         }
     }
 }
 
 struct AppShell: View {
+    @EnvironmentObject private var store: AppStore
     @State private var selection: AppTab = .today
 
     var body: some View {
@@ -51,13 +43,25 @@ struct AppShell: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomBar(selection: $selection)
         }
+        .alert("提示", isPresented: errorBinding) {
+            Button("好", role: .cancel) { store.clearError() }
+        } message: {
+            Text(store.errorMessage ?? "")
+        }
+    }
+
+    private var errorBinding: Binding<Bool> {
+        Binding(
+            get: { store.errorMessage != nil },
+            set: { if !$0 { store.clearError() } }
+        )
     }
 
     @ViewBuilder
     private var content: some View {
         switch selection {
         case .today:
-            TodayView()
+            TodayView(onOpenFocus: { selection = .focus })
         case .calendar:
             CalendarView()
         case .records:

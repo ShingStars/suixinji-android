@@ -1,22 +1,120 @@
 import SwiftUI
+import SuixinjiCore
 
 struct ProfileView: View {
+    @EnvironmentObject private var store: AppStore
+
+    @State private var showProfileEditor = false
+    @State private var showTimetable = false
+    @State private var showFocusSettings = false
+    @State private var message: String?
+
+    private var settings: Settings { store.data.settings }
+
     var body: some View {
         ScreenScaffold(
             eyebrow: "生活的记录者",
             title: "我的",
             tab: .profile
         ) {
-            ProfileCard()
+            Button {
+                showProfileEditor = true
+            } label: {
+                ProfileCard(settings: settings)
+            }
+            .buttonStyle(.plain)
 
             VStack(spacing: 0) {
-                ProfileRow(icon: "paintpalette", title: "外观", value: "跟随系统")
+                Button {
+                    showTimetable = true
+                } label: {
+                    ProfileRow(
+                        icon: "graduationcap",
+                        title: "课程表",
+                        value: "\(store.data.terms.count) 个学期"
+                    )
+                }
+                .buttonStyle(.plain)
+
                 Divider().overlay(Theme.line)
-                ProfileRow(icon: "externaldrive", title: "备份与恢复", value: "未备份")
+
+                Button {
+                    showFocusSettings = true
+                } label: {
+                    ProfileRow(
+                        icon: "hourglass",
+                        title: "专注设置",
+                        value: "\(settings.focusMinutes) 分钟"
+                    )
+                }
+                .buttonStyle(.plain)
+
                 Divider().overlay(Theme.line)
-                ProfileRow(icon: "lock.shield", title: "应用锁", value: "未开启")
+
+                Menu {
+                    Picker("外观", selection: themeBinding) {
+                        Text("跟随系统").tag("system")
+                        Text("浅色").tag("light")
+                        Text("深色").tag("dark")
+                    }
+                } label: {
+                    ProfileRow(icon: "paintpalette", title: "外观", value: themeName)
+                }
+
                 Divider().overlay(Theme.line)
-                ProfileRow(icon: "info.circle", title: "关于随心记", value: "0.1.0")
+
+                VStack(spacing: 0) {
+                    NotificationRow(
+                        icon: "bell",
+                        title: "日程提醒",
+                        isOn: binding(\.eventNotifications)
+                    )
+                    Divider().overlay(Theme.line).padding(.leading, 54)
+                    NotificationRow(
+                        icon: "graduationcap",
+                        title: "课程提醒",
+                        isOn: binding(\.courseNotifications)
+                    )
+                    Divider().overlay(Theme.line).padding(.leading, 54)
+                    NotificationRow(
+                        icon: "checkmark.seal",
+                        title: "习惯提醒",
+                        isOn: binding(\.habitNotifications)
+                    )
+                    Divider().overlay(Theme.line).padding(.leading, 54)
+                    NotificationRow(
+                        icon: "hourglass",
+                        title: "专注提醒",
+                        isOn: binding(\.focusNotifications)
+                    )
+                }
+
+                Divider().overlay(Theme.line)
+
+                Button {
+                    message = "iOS 版备份正在接入，会兼容 Android 的 .sxj 文件。"
+                } label: {
+                    ProfileRow(icon: "externaldrive", title: "备份与恢复", value: "即将接入")
+                }
+                .buttonStyle(.plain)
+
+                Divider().overlay(Theme.line)
+
+                Button {
+                    message = "应用锁会在本机使用 Face ID / Touch ID 验证，不上传任何信息。"
+                } label: {
+                    ProfileRow(icon: "lock.shield", title: "应用锁", value: "即将接入")
+                }
+                .buttonStyle(.plain)
+
+                Divider().overlay(Theme.line)
+
+                Button {
+                    message = "随心记 iOS 0.1.0\n本地优先 · 无账号 · 无广告"
+                } label: {
+                    ProfileRow(icon: "info.circle", title: "关于随心记", value: "0.1.0")
+                }
+                .buttonStyle(.plain)
             }
             .cardStyle(padding: 0)
 
@@ -26,10 +124,63 @@ struct ProfileView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
         }
+        .sheet(isPresented: $showProfileEditor) {
+            ProfileEditorView()
+        }
+        .sheet(isPresented: $showTimetable) {
+            TimetableView()
+        }
+        .sheet(isPresented: $showFocusSettings) {
+            FocusSettingsView()
+        }
+        .alert("提示", isPresented: messageBinding) {
+            Button("好", role: .cancel) { message = nil }
+        } message: {
+            Text(message ?? "")
+        }
+    }
+
+    private var themeName: String {
+        switch settings.theme {
+        case "light": return "浅色"
+        case "dark": return "深色"
+        default: return "跟随系统"
+        }
+    }
+
+    private var themeBinding: Binding<String> {
+        Binding(
+            get: { settings.theme },
+            set: { value in
+                var copy = settings
+                copy.theme = value
+                store.updateSettings(copy)
+            }
+        )
+    }
+
+    private var messageBinding: Binding<Bool> {
+        Binding(
+            get: { message != nil },
+            set: { if !$0 { message = nil } }
+        )
+    }
+
+    private func binding(_ keyPath: WritableKeyPath<Settings, Bool>) -> Binding<Bool> {
+        Binding(
+            get: { settings[keyPath: keyPath] },
+            set: { value in
+                var copy = settings
+                copy[keyPath: keyPath] = value
+                store.updateSettings(copy)
+            }
+        )
     }
 }
 
 private struct ProfileCard: View {
+    let settings: Settings
+
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: "person.fill")
@@ -39,15 +190,20 @@ private struct ProfileCard: View {
                 .background(Theme.sageSoft, in: Circle())
 
             VStack(alignment: .leading, spacing: 5) {
-                Text("生活的记录者")
+                Text(settings.nickname.isEmpty ? "生活的记录者" : settings.nickname)
                     .font(.system(size: 20, weight: .bold, design: .serif))
                     .foregroundStyle(Theme.ink)
-                Text("给生活一点留白")
+                Text(settings.signature.isEmpty ? "给生活一点留白" : settings.signature)
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.secondary)
+                    .lineLimit(1)
             }
 
             Spacer()
+
+            Image(systemName: "pencil")
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Theme.secondary)
         }
         .frame(maxWidth: .infinity)
         .cardStyle()
@@ -77,6 +233,70 @@ private struct ProfileRow: View {
                 .foregroundStyle(Theme.secondary.opacity(0.6))
         }
         .padding(.horizontal, 18)
-        .padding(.vertical, 15)
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
+    }
+}
+
+private struct NotificationRow: View {
+    let icon: String
+    let title: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(Theme.sage)
+                .frame(width: 24)
+            Text(title)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(Theme.ink)
+            Spacer()
+            Toggle("", isOn: $isOn)
+                .labelsHidden()
+                .tint(Theme.sage)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 8)
+    }
+}
+
+private struct ProfileEditorView: View {
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var nickname = ""
+    @State private var signature = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("个人信息") {
+                    TextField("昵称", text: $nickname)
+                    TextField("签名", text: $signature)
+                }
+            }
+            .navigationTitle("编辑资料")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存") {
+                        var settings = store.data.settings
+                        settings.nickname = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+                        settings.signature = signature.trimmingCharacters(in: .whitespacesAndNewlines)
+                        store.updateSettings(settings)
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear {
+                nickname = store.data.settings.nickname
+                signature = store.data.settings.signature
+            }
+        }
     }
 }

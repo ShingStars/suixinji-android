@@ -90,9 +90,17 @@ struct QuickActionButton: View {
     let icon: String
     let title: String
     let identifier: String
+    let action: () -> Void
+
+    init(icon: String, title: String, identifier: String, action: @escaping () -> Void) {
+        self.icon = icon
+        self.title = title
+        self.identifier = identifier
+        self.action = action
+    }
 
     var body: some View {
-        Button(action: {}) {
+        Button(action: action) {
             VStack(spacing: 8) {
                 Image(systemName: icon)
                     .font(.system(size: 22, weight: .medium))
