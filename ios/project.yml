@@ -33,7 +33,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: cn.suixinji.ios
         PRODUCT_NAME: Suixinji
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: 随心�?
+        INFOPLIST_KEY_CFBundleDisplayName: 随心记
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
