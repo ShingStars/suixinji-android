@@ -60,10 +60,15 @@ enum CourseCSV {
             indexes = map
             startIndex = 1
         } else {
-            indexes = [
-                "title": 0, "teacher": 1, "room": 2,
-                "weekday": 3, "from": 4, "to": 5, "weeks": 6
-            ]
+            var map: [String: Int] = [:]
+            for alias in titleAliases { map[alias] = 0 }
+            for alias in teacherAliases { map[alias] = 1 }
+            for alias in roomAliases { map[alias] = 2 }
+            for alias in weekdayAliases { map[alias] = 3 }
+            for alias in fromAliases { map[alias] = 4 }
+            for alias in toAliases { map[alias] = 5 }
+            for alias in weeksAliases { map[alias] = 6 }
+            indexes = map
             startIndex = 0
         }
 
