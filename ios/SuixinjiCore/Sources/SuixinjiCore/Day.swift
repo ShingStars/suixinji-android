@@ -84,6 +84,11 @@ public struct Day: Hashable, Comparable, Codable, Sendable, CustomStringConverti
         adding(days: -(weekday - 1))
     }
 
+    /// 两个日期相差的天数；`other` 在之后为正。
+    public func days(until other: Day) -> Int {
+        Day.utcCalendar.dateComponents([.day], from: date, to: other.date).day ?? 0
+    }
+
     public func daysInMonth() -> Int {
         Day.utcCalendar.range(of: .day, in: .month, for: date)?.count ?? 30
     }

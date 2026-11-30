@@ -13,3 +13,12 @@ qa/evidence/
 *.sxj
 Thumbs.db
 .DS_Store
+
+# iOS generated projects and CI artifacts
+ci-artifacts/
+ios/build/
+ios/Suixinji.xcodeproj/
+ios/TestResults.xcresult
+ios/screenshots/
+ios/**/.build/
+ios/**/.swiftpm/
