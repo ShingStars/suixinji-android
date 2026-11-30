@@ -9,7 +9,7 @@
 - 37 项测试全部通过：核心包 21 项、应用单元 14 项、UI 2 项。
 - App job 6 分 24 秒；Core job 1 分 35 秒。
 - 产物包含 `.xcresult`、构建日志与两张截图，可在该次 Actions 运行的 Artifacts 下载。
-- 未生成签名 IPA，未做真机安装，未上架 App Store；本次验收范围是模拟器。
+- 另生成未签名 arm64 IPA（1.1.0，SHA-256 `81be7d3f…4ff124`），供 Sideloadly/AltStore 自签安装；它不是签名验收，也未上架 App Store。安装说明见 [`SIDELOAD.md`](SIDELOAD.md)。
 
 ## 环境
 
@@ -75,7 +75,7 @@ UI 明细：
 - 未接入农历、法定节假日/调休标记、课程表分享长图、回收站、日程单次改期/取消的完整 UI。
 - 数据层使用单个 JSON 文件，不是 SQLite；数据量很大时的性能尚未评估。
 - 提醒点击、生物识别、文件选择器位置、后台锁屏行为只在模拟器编译/自动化层面验证，没有真机证据。
-- 未生成签名 IPA，不能直接安装到 iPhone；真机需要 Apple 开发者签名或 TestFlight。
+- 未签名 IPA 不能直接双击安装；真机需要 Sideloadly/AltStore 自签，或使用 Apple 开发者账号/TestFlight。免费 Apple ID 的签名 7 天过期。
 - 备份兼容为单向验证：Android 生成 `.sxj` 可由 iOS 恢复；iOS 导出的 `.sxj` 尚未在 Android 上做恢复回归。
 - 窄屏 iPhone（如 SE）上七列课程表需要横向滚动；iPhone 16 上首屏可见。
 

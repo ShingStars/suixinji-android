@@ -4,11 +4,12 @@
 
 ## iOS 版
 
-原生 SwiftUI 版位于 [`ios/`](ios/README.md)，与 Android 版共用同一套数据模型、规则和 `.sxj` 备份格式。当前 1.1.0 为**模拟器验收版**：GitHub Actions 的 macOS 构建与 37 项测试全部通过，尚未生成签名 IPA，也未上架 App Store，不能直接安装到 iPhone。
+原生 SwiftUI 版位于 [`ios/`](ios/README.md)，与 Android 版共用同一套数据模型、规则和 `.sxj` 备份格式。当前 1.1.0 已在 GitHub Actions 的 macOS 模拟器上通过 37 项测试；另提供**未签名 IPA**，可用 Sideloadly/AltStore + 免费 Apple ID 自签安装，但没有签名版、未上架 App Store。
 
 - 已实现：五个主模块、课程表（CSV 与简单 HTML 表格导入）、提醒、应用锁、加密备份、深色模式、日记图片与头像。
 - 首版限制：HTML 仅支持简单表头式表格，不含多校教务网页登录；不含农历/节假日、回收站与课程表分享图。
 - 证据：[iOS 测试报告](docs/ios/TEST_REPORT.md)；截图：[今天](docs/screenshots/ios-today.png)、[课程表](docs/screenshots/ios-timetable.png)。
+- 真机安装：[未签名 IPA 与 Sideloadly 说明](docs/ios/SIDELOAD.md)。
 
 ## 安装与使用
 

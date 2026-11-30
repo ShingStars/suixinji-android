@@ -1,12 +1,12 @@
 # 随心记 iOS
 
-原生 SwiftUI 版「随心记」，iOS 17.0+。当前版本 **1.1.0（模拟器验收版）**。
+原生 SwiftUI 版「随心记」，iOS 17.0+。当前版本 **1.1.0**，同时提供模拟器验收版和未签名 IPA。
 
 ## 状态
 
 - 已在 GitHub Actions `macos-15` + Xcode 16.4 + iPhone 16（iOS 18.5 模拟器）上构建并通过 37 项测试：核心 21、应用单元 14、UI 2。
 - 最近一次全绿运行：[actions/runs/46424244034](https://github.com/ShingStars/suixinji-android/actions/runs/46424244034)。
-- 尚未生成签名 IPA，未做真机安装，未上架 App Store。模拟器构建不需要 Apple 开发者账号；真机需要签名或 TestFlight。
+- 未签名 IPA 已通过独立工作流生成，可用 Sideloadly/AltStore + 免费 Apple ID 自签安装；没有签名版，未上架 App Store，未做真机验收。安装步骤见 [`docs/ios/SIDELOAD.md`](../docs/ios/SIDELOAD.md)。
 - 详细结果与已知限制见 [`docs/ios/TEST_REPORT.md`](../docs/ios/TEST_REPORT.md)。
 
 ## 已实现
