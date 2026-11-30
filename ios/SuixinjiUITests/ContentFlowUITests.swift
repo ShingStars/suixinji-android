@@ -1,6 +1,6 @@
 import XCTest
 
-final class ContentFlowUITests: XCTestCase {
+final class AContentFlowUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
