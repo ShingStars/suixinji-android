@@ -112,7 +112,7 @@ final class BackupTests: XCTestCase {
             password: "correct-password"
         )
         XCTAssertThrowsError(try BackupCrypto.decrypt(encrypted: encrypted, password: "wrong-password")) { error in
-            XCTAssertEqual(error as? BackupError, .wrongPassword)
+            XCTAssertEqual(error as? BackupError, BackupError.wrongPassword)
         }
     }
 
@@ -127,7 +127,24 @@ final class BackupTests: XCTestCase {
 
     func testShortPasswordRejected() {
         XCTAssertThrowsError(try BackupCrypto.encrypt(zipData: Data(), password: "1234567")) { error in
-            XCTAssertEqual(error as? BackupError, .passwordTooShort)
+            XCTAssertEqual(error as? BackupError, BackupError.passwordTooShort)
         }
+    }
+
+    /// 由 Node/OpenSSL 按 Android 格式生成：SXJ1 头 + PBKDF2-SHA256(600000) + AES-256-GCM(zip)，
+    /// 用来证明 iOS 能读取非本实现生成的 Android 备份。
+    func testDecodesAndroidGeneratedFixture() throws {
+        let base64 = "U1hKMQAAAAEACSfAAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaG7tSRKKhjcZZujDt+z8MtSP/fJAcvNonBY8kgfC9dfaasLUDnUdaPdWvGUG0zrwftaKujz8sraEZthu4OBdciX/CKL3d1FYhIbeRBxt8VSMkGwiErhoPBFLoKgGzYeT7EH5QvpdMB3QGERbTiYMtIZE9KdCpGHYpUs8+SXj1olVo9il45dKraaAniFMU67o15AWjUBgiNduL3CT5ngzOUAlMDhIoA2YjBqg2L0INTkii0u8/7nVNNs/u31BB9QsaoGfmzP9OtZIZowgThZOV1MQ7hkP82CGuH/usH374/N0Ku6J3rWxX/C6LcPlWkfmGs39oYS1R0kBCRiEdpKjrmhauFRwA8b7+5IV9Ym8N9yjrdyC4UJ4V0owCvB3j+sGV+51l4V4PZHcr/NDOTfUtfRnhJ+Zu6FcdaC42OW8Dmsmesf5423PdEVlYvky1rQeyhNgSP7QhfY0nTkd7OtheYr5P8qrQLtllqImzrW8uxNB/VXPGt3WurUT3iEYpvM15mCWhDpdBLZGXgbhELtPuDw0uXQ60jOu+bUsTr9jaN0rDYRXeeL/RraF44ThDzKm52cKLuE71KBXa4RSkRW9gDYN7GjEYyMGZm2zdV3gxAoPrF6sg2lUxK4aC+0y50QiAvYMtNQpVpOHlyYc3fvVlIHUEZUBEwceLFW1ZDSQzic7bTVfAA+bvfO4Kcl6SM1KVuB/hmOhzTY8vGo8DqDL/gWUuBL31d8LLj1TW8cUKOJhK9QDEbm0DteqWKgGpHbPOWpIItQORmGuAmYPjaj/3l8OJ/eIZONskM80jYHq9468o7+MEhX+tANFkUmzGGApYlG0FrPO6CEOpEJioZYX/whVrWSgII4dpEQIjDLHmynq/nfeUdozg23eM8ywn75FK15azJ+qFHr0jG6jPXBnRcTO0WdqHn9ZXGt/8Wgxr/1YvXlDnKNJ2w1J1iq4QnqeGONE5srk1Vkg2polVp2Nd8qDejZUoMSs3B5AsqnG9D4+OZxMieHo266lqxg54pUK7S4zZIGfwutULEm343/CZf+EAd0cjWiG6O30A9zdsK9gbLxhLCORNpBeNSfYMSlAnzHwaqNTBVs7p4PKqshcWxnv42ObJrqVYT2VmaQCmm0MzZu7PAi8="
+        let encrypted = try XCTUnwrap(Data(base64Encoded: base64))
+        let (restored, images, manifest) = try BackupService.restore(
+            encrypted: encrypted,
+            password: "android-password"
+        )
+        XCTAssertTrue(images.isEmpty)
+        XCTAssertEqual(manifest.rows.count, 2)
+        XCTAssertEqual(restored.events.count, 1)
+        XCTAssertEqual(restored.events.first?.title, "Android 备份日程")
+        XCTAssertEqual(restored.events.first?.repeatRule, .never)
+        XCTAssertEqual(restored.settings.nickname, "Android 用户")
     }
 }
