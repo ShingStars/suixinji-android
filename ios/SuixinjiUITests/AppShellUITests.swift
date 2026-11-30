@@ -7,6 +7,7 @@ final class AppShellUITests: XCTestCase {
 
     func testAllTabsOpen() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["-uitest-reset"]
         app.launch()
 
         let todayTitle = app.staticTexts["screen.today.title"]
