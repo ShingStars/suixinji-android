@@ -1,25 +1,25 @@
 # 随心记 iOS
 
-原生 SwiftUI 版「随心记」，iOS 17.0+。当前版本 **1.0.0（模拟器验收版）**。
+原生 SwiftUI 版「随心记」，iOS 17.0+。当前版本 **1.1.0（模拟器验收版）**。
 
 ## 状态
 
-- 已在 GitHub Actions `macos-15` + Xcode 16.4 + iPhone 16（iOS 18.5 模拟器）上构建并通过 32 项测试：核心 21、应用单元 9、UI 2。
-- 最近一次全绿运行：[actions/runs/46408444740](https://github.com/ShingStars/suixinji-android/actions/runs/46408444740)。
+- 已在 GitHub Actions `macos-15` + Xcode 16.4 + iPhone 16（iOS 18.5 模拟器）上构建并通过 37 项测试：核心 21、应用单元 14、UI 2。
+- 最近一次全绿运行：[actions/runs/46424244034](https://github.com/ShingStars/suixinji-android/actions/runs/46424244034)。
 - 尚未生成签名 IPA，未做真机安装，未上架 App Store。模拟器构建不需要 Apple 开发者账号；真机需要签名或 TestFlight。
 - 详细结果与已知限制见 [`docs/ios/TEST_REPORT.md`](../docs/ios/TEST_REPORT.md)。
 
 ## 已实现
 
 - 今天、日历、记录、专注、我的五个主模块，本地 JSON 存储。
-- 日程新增/编辑/完成、重复规则、教学周与课程表（CSV 导入）。
+- 日程新增/编辑/完成、重复规则、教学周与课程表（CSV、简单 HTML 表格导入）。
 - 图文日记、照片导入、习惯打卡、番茄钟统计。
 - 本地提醒滚动排程（日程/课程/习惯）、应用锁、深色模式、头像。
 - `.sxj` 加密备份导出与恢复，兼容读取 Android 生成的备份。
 
 ## 首版限制
 
-- 课程表只支持 CSV；HTML 文件解析与多校教务网页导入在第二阶段。
+- 课程表支持 CSV 与简单表头式 HTML 表格；多校教务网页登录/嵌套页面解析在第二阶段。
 - 未接入农历/节假日、回收站、日程单次改期/取消的完整 UI、课程表分享长图。
 - 数据层是单个 JSON 文件，尚未迁移到 SQLite；大数据量性能待评估。
 - 提醒、生物识别、文件选择器、后台锁屏没有真机验收；备份只验证了 Android→iOS 读取，iOS→Android 恢复回归未做。
@@ -78,7 +78,7 @@ xcodebuild \
 ## 目录
 
 - `Suixinji/`：SwiftUI 应用与五个主模块
-- `SuixinjiCore/`：模型、日期、规则、备份、CSV 解析
+- `SuixinjiCore/`：模型、日期、规则、备份、CSV/HTML 解析
 - `SuixinjiTests/`：应用层单元测试
 - `SuixinjiUITests/`：导航与内容创建流程测试
 - `../docs/ios/PLAN.md`：范围、兼容性与里程碑
@@ -87,4 +87,4 @@ xcodebuild \
 ## 回退
 
 - 开发历史保留在 `ios/app` 分支；验收后以 merge commit 合入 `main`，不 force push。
-- tag：`ios-v0.1-bootstrap`、`ios-v0.2-core`、`ios-v0.3-parity`、`ios-v0.4-timetable`、`ios-v1.0.0`。
+- tag：`ios-v0.1-bootstrap`、`ios-v0.2-core`、`ios-v0.3-parity`、`ios-v0.4-timetable`、`ios-v1.0.0`、`ios-v1.1.0`。
