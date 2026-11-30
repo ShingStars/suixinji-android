@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import SuixinjiCore
 
 private enum RecordSection {
@@ -197,6 +198,8 @@ private struct RecordsSearchField: View {
 }
 
 private struct DiaryCard: View {
+    @EnvironmentObject private var store: AppStore
+
     let diary: Diary
     let action: () -> Void
 
@@ -222,6 +225,17 @@ private struct DiaryCard: View {
                     .foregroundStyle(Theme.ink.opacity(0.82))
                     .lineLimit(4)
                     .multilineTextAlignment(.leading)
+
+                if let name = diary.images.first,
+                   let data = store.imageData(for: name),
+                   let image = UIImage(data: data) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(height: 150)
+                        .frame(maxWidth: .infinity)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
 
                 if !diary.tags.isEmpty {
                     Text(diary.tags.split(separator: ",").map { "#\($0.trimmingCharacters(in: .whitespaces))" }.joined(separator: "  "))

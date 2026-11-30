@@ -1,4 +1,6 @@
 import SwiftUI
+import PhotosUI
+import UIKit
 import SuixinjiCore
 
 enum DateBridge {
@@ -280,6 +282,8 @@ struct DiaryEditorView: View {
     @State private var bodyText: String
     @State private var mood: String
     @State private var tags: String
+    @State private var images: [String]
+    @State private var pickerItems: [PhotosPickerItem] = []
 
     init(diary: Diary?, date selectedDate: Day) {
         self.original = diary
@@ -289,6 +293,7 @@ struct DiaryEditorView: View {
         _bodyText = State(initialValue: diary?.body ?? "")
         _mood = State(initialValue: diary?.mood ?? "平静")
         _tags = State(initialValue: diary?.tags ?? "")
+        _images = State(initialValue: diary?.images ?? [])
     }
 
     var body: some View {
@@ -318,6 +323,26 @@ struct DiaryEditorView: View {
                 Section("标签") {
                     TextField("用逗号分隔，例如：散步, 读书", text: $tags)
                 }
+
+                Section("照片") {
+                    if !images.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(images, id: \.self) { name in
+                                    imageThumbnail(name)
+                                }
+                            }
+                        }
+                    }
+
+                    PhotosPicker(
+                        selection: $pickerItems,
+                        maxSelectionCount: 4,
+                        matching: .images
+                    ) {
+                        Label("添加照片", systemImage: "photo.badge.plus")
+                    }
+                }
             }
             .navigationTitle(original == nil ? "写日记" : "编辑日记")
             .navigationBarTitleDisplayMode(.inline)
@@ -334,6 +359,40 @@ struct DiaryEditorView: View {
                         )
                 }
             }
+            .onChange(of: pickerItems) { _, items in
+                guard !items.isEmpty else { return }
+                Task {
+                    for item in items {
+                        if let data = try? await item.loadTransferable(type: Data.self),
+                           let name = try? store.importImage(data) {
+                            images.append(name)
+                        }
+                    }
+                    pickerItems = []
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func imageThumbnail(_ name: String) -> some View {
+        if let data = store.imageData(for: name), let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 68, height: 68)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    Button {
+                        images.removeAll { $0 == name }
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 16))
+                            .foregroundStyle(.white, Theme.ink.opacity(0.75))
+                    }
+                    .buttonStyle(.plain)
+                    .offset(x: 4, y: -4)
+                }
         }
     }
 
@@ -344,6 +403,7 @@ struct DiaryEditorView: View {
         diary.body = bodyText.trimmingCharacters(in: .whitespacesAndNewlines)
         diary.mood = mood
         diary.tags = tags.trimmingCharacters(in: .whitespacesAndNewlines)
+        diary.images = images
         store.upsertDiary(diary)
         dismiss()
     }

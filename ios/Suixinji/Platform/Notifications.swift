@@ -20,6 +20,7 @@ enum NotificationScheduler {
 
         let locked = UserDefaults.standard.bool(forKey: "ios.appLock")
         var candidates: [(date: Date, item: AgendaItem)] = []
+        var habitCandidates: [(date: Date, habit: Habit, day: Day)] = []
         let today = Day.today()
 
         for offset in 0..<60 {
@@ -38,11 +39,30 @@ enum NotificationScheduler {
             }
         }
 
+        if data.settings.habitNotifications {
+            for offset in 0..<8 {
+                let day = today.adding(days: offset)
+                for habit in data.habits
+                    where Rules.habitDue(habit, on: day)
+                    && !Rules.done(habit, on: day, logs: data.habitLogs) {
+                    guard let time = habit.reminderTime, isClock(time) else { continue }
+                    let fireDate = DateBridge.date(day, time: time)
+                    guard fireDate > Date() else { continue }
+                    habitCandidates.append((fireDate, habit, day))
+                }
+            }
+        }
+
         let calendar = Calendar.current
-        for (index, candidate) in candidates
+        let eventLimit = data.settings.habitNotifications ? 56 : 64
+        let sortedEvents = candidates
             .sorted(by: { $0.date < $1.date })
-            .prefix(60)
-            .enumerated() {
+            .prefix(eventLimit)
+        let sortedHabits = habitCandidates
+            .sorted(by: { $0.date < $1.date })
+            .prefix(max(0, 64 - sortedEvents.count))
+
+        for (index, candidate) in sortedEvents.enumerated() {
             let item = candidate.item
             let content = UNMutableNotificationContent()
             content.title = "随心记 · \(item.kind == "course" ? "课程" : "日程")"
@@ -55,21 +75,56 @@ enum NotificationScheduler {
             content.sound = .default
             content.userInfo = ["ownerId": item.ownerId, "date": item.date]
 
-            let components = calendar.dateComponents(
-                [.year, .month, .day, .hour, .minute],
-                from: candidate.date
-            )
-            let trigger = UNCalendarNotificationTrigger(
-                dateMatching: components,
-                repeats: false
-            )
-            let request = UNNotificationRequest(
-                identifier: "suixinji.\(index).\(item.ownerId)",
+            add(
                 content: content,
-                trigger: trigger
+                fireDate: candidate.date,
+                identifier: "suixinji.event.\(index).\(item.ownerId)",
+                calendar: calendar
             )
-            center.add(request)
         }
+
+        for (index, candidate) in sortedHabits.enumerated() {
+            let habit = candidate.habit
+            let content = UNMutableNotificationContent()
+            content.title = "随心记 · 习惯"
+            if locked {
+                content.body = "你有一条新的提醒"
+            } else {
+                let time = habit.reminderTime.map { "\($0) " } ?? ""
+                content.body = "\(time)该打卡了：\(habit.title)"
+            }
+            content.sound = .default
+            content.userInfo = ["habitId": habit.id, "date": candidate.day.iso]
+
+            add(
+                content: content,
+                fireDate: candidate.date,
+                identifier: "suixinji.habit.\(index).\(habit.id)",
+                calendar: calendar
+            )
+        }
+    }
+
+    private static func add(
+        content: UNMutableNotificationContent,
+        fireDate: Date,
+        identifier: String,
+        calendar: Calendar
+    ) {
+        let components = calendar.dateComponents(
+            [.year, .month, .day, .hour, .minute],
+            from: fireDate
+        )
+        let trigger = UNCalendarNotificationTrigger(
+            dateMatching: components,
+            repeats: false
+        )
+        let request = UNNotificationRequest(
+            identifier: identifier,
+            content: content,
+            trigger: trigger
+        )
+        center.add(request)
     }
 
     private static func isClock(_ value: String) -> Bool {

@@ -287,7 +287,7 @@ private struct TimetableGrid: View {
     let onTap: (Course) -> Void
 
     private let slotHeight: CGFloat = 58
-    private let columnWidth: CGFloat = 106
+    private let columnWidth: CGFloat = 44
     private let names = ["一", "二", "三", "四", "五", "六", "日"]
 
     var body: some View {

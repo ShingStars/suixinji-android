@@ -2,6 +2,14 @@ import Foundation
 import Combine
 import SuixinjiCore
 
+enum ImageImportError: LocalizedError {
+    case invalidImage
+
+    var errorDescription: String? {
+        "无法读取这张图片，请换一张 JPEG 或 PNG 试试。"
+    }
+}
+
 final class AppStore: ObservableObject {
     @Published private(set) var data: AppData
     @Published var errorMessage: String?
@@ -64,6 +72,33 @@ final class AppStore: ObservableObject {
         } catch {
             errorMessage = "保存失败：\(error.localizedDescription)"
         }
+    }
+
+    // MARK: - Images
+
+    func importImage(_ data: Data) throws -> String {
+        guard let jpeg = ImageSupport.jpegData(from: data) else {
+            throw ImageImportError.invalidImage
+        }
+        try FileManager.default.createDirectory(
+            at: attachmentsDirectory,
+            withIntermediateDirectories: true
+        )
+        let name = "\(UUID().uuidString.lowercased()).jpg"
+        try jpeg.write(
+            to: attachmentsDirectory.appendingPathComponent(name),
+            options: .atomic
+        )
+        return name
+    }
+
+    func imageURL(for name: String) -> URL {
+        attachmentsDirectory.appendingPathComponent(name)
+    }
+
+    func imageData(for name: String) -> Data? {
+        guard !name.isEmpty else { return nil }
+        return try? Data(contentsOf: imageURL(for: name))
     }
 
     // MARK: - Backup

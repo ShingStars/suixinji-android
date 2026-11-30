@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject private var appLock: AppLock
+    @EnvironmentObject private var store: AppStore
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -12,10 +13,19 @@ struct RootView: View {
                 AppShell()
             }
         }
+        .preferredColorScheme(colorScheme)
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
                 appLock.lockIfEnabled()
             }
+        }
+    }
+
+    private var colorScheme: ColorScheme? {
+        switch store.data.settings.theme {
+        case "light": return .light
+        case "dark": return .dark
+        default: return nil
         }
     }
 }

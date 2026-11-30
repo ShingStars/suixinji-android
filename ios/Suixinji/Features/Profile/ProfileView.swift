@@ -1,4 +1,6 @@
 import SwiftUI
+import PhotosUI
+import UIKit
 import UserNotifications
 import SuixinjiCore
 
@@ -24,7 +26,10 @@ struct ProfileView: View {
             Button {
                 showProfileEditor = true
             } label: {
-                ProfileCard(settings: settings)
+                ProfileCard(
+                    settings: settings,
+                    avatarData: store.imageData(for: settings.avatar ?? "")
+                )
             }
             .buttonStyle(.plain)
 
@@ -239,14 +244,24 @@ struct ProfileView: View {
 
 private struct ProfileCard: View {
     let settings: Settings
+    let avatarData: Data?
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "person.fill")
-                .font(.system(size: 28))
-                .foregroundStyle(Theme.sageDark)
-                .frame(width: 62, height: 62)
-                .background(Theme.sageSoft, in: Circle())
+            Group {
+                if let avatarData, let image = UIImage(data: avatarData) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 28))
+                        .foregroundStyle(Theme.sageDark)
+                }
+            }
+            .frame(width: 62, height: 62)
+            .background(Theme.sageSoft, in: Circle())
+            .clipShape(Circle())
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(settings.nickname.isEmpty ? "生活的记录者" : settings.nickname)
@@ -327,10 +342,24 @@ private struct ProfileEditorView: View {
 
     @State private var nickname = ""
     @State private var signature = ""
+    @State private var avatar: String?
+    @State private var avatarItem: PhotosPickerItem?
 
     var body: some View {
         NavigationStack {
             Form {
+                Section("头像") {
+                    HStack(spacing: 14) {
+                        avatarPreview
+                        PhotosPicker(selection: $avatarItem, matching: .images) {
+                            Text(avatar == nil ? "选择照片" : "更换照片")
+                        }
+                        if avatar != nil {
+                            Button("移除", role: .destructive) { avatar = nil }
+                        }
+                    }
+                }
+
                 Section("个人信息") {
                     TextField("昵称", text: $nickname)
                     TextField("签名", text: $signature)
@@ -347,6 +376,7 @@ private struct ProfileEditorView: View {
                         var settings = store.data.settings
                         settings.nickname = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
                         settings.signature = signature.trimmingCharacters(in: .whitespacesAndNewlines)
+                        settings.avatar = avatar
                         store.updateSettings(settings)
                         dismiss()
                     }
@@ -355,7 +385,36 @@ private struct ProfileEditorView: View {
             .onAppear {
                 nickname = store.data.settings.nickname
                 signature = store.data.settings.signature
+                avatar = store.data.settings.avatar
             }
+            .onChange(of: avatarItem) { _, item in
+                guard let item else { return }
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self),
+                       let name = try? store.importImage(data) {
+                        avatar = name
+                    }
+                    avatarItem = nil
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var avatarPreview: some View {
+        if let avatar,
+           let data = store.imageData(for: avatar),
+           let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 56, height: 56)
+                .clipShape(Circle())
+        } else {
+            Image(systemName: "person.crop.circle.fill")
+                .font(.system(size: 46))
+                .foregroundStyle(Theme.sage)
+                .frame(width: 56, height: 56)
         }
     }
 }
