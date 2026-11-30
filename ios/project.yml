@@ -1,0 +1,83 @@
+name: Suixinji
+
+options:
+  bundleIdPrefix: cn.suixinji
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+
+packages:
+  SuixinjiCore:
+    path: SuixinjiCore
+
+targets:
+  Suixinji:
+    type: application
+    platform: iOS
+    sources:
+      - path: Suixinji
+    dependencies:
+      - package: SuixinjiCore
+        product: SuixinjiCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.suixinji.ios
+        PRODUCT_NAME: Suixinji
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: 随心记
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  SuixinjiTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SuixinjiTests
+    dependencies:
+      - target: Suixinji
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.suixinji.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  SuixinjiUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: SuixinjiUITests
+    dependencies:
+      - target: Suixinji
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.suixinji.ios.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Suixinji
+
+schemes:
+  Suixinji:
+    build:
+      targets:
+        Suixinji: all
+        SuixinjiTests: [test]
+        SuixinjiUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - SuixinjiTests
+        - SuixinjiUITests
+    archive:
+      config: Release
