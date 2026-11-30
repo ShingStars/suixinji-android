@@ -202,6 +202,7 @@ private struct HabitTodayRow: View {
             )
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("habit.today.\(habit.id)")
     }
 
     private var frequencyLabel: String {

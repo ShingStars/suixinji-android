@@ -92,6 +92,7 @@ struct EventEditorView: View {
             Form {
                 Section {
                     TextField("日程标题", text: $title)
+                        .accessibilityIdentifier("event.title")
                     TextField("分类，例如：学习 / 生活", text: $category)
                 }
 
@@ -160,6 +161,7 @@ struct EventEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }
+                        .accessibilityIdentifier("event.save")
                         .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
@@ -295,6 +297,7 @@ struct DiaryEditorView: View {
                 Section {
                     DatePicker("日期", selection: $date, displayedComponents: .date)
                     TextField("标题（可以留空）", text: $title)
+                        .accessibilityIdentifier("diary.title")
                 }
 
                 Section("心情") {
@@ -309,6 +312,7 @@ struct DiaryEditorView: View {
                 Section("正文") {
                     TextEditor(text: $bodyText)
                         .frame(minHeight: 220)
+                        .accessibilityIdentifier("diary.body")
                 }
 
                 Section("标签") {
@@ -323,6 +327,7 @@ struct DiaryEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }
+                        .accessibilityIdentifier("diary.save")
                         .disabled(
                             bodyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                                 && title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -385,6 +390,7 @@ struct HabitEditorView: View {
             Form {
                 Section {
                     TextField("习惯名称，例如：喝八杯水", text: $title)
+                        .accessibilityIdentifier("habit.title")
                     Toggle("记录数值", isOn: $numeric)
                     if numeric {
                         HStack {
@@ -439,6 +445,7 @@ struct HabitEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }
+                        .accessibilityIdentifier("habit.save")
                         .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }

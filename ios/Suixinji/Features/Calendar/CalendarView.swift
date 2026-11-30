@@ -58,6 +58,7 @@ struct CalendarView: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.sageDark)
                 }
+                .accessibilityIdentifier("calendar.timetable")
             }
 
             if mode == .month {

@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import SuixinjiCore
 
 struct ProfileView: View {
@@ -8,6 +9,8 @@ struct ProfileView: View {
     @State private var showTimetable = false
     @State private var showFocusSettings = false
     @State private var message: String?
+    @State private var notificationStatus = "检查中"
+    @AppStorage("ios.appLock") private var appLockEnabled = false
 
     private var settings: Settings { store.data.settings }
 
@@ -92,18 +95,54 @@ struct ProfileView: View {
                 Divider().overlay(Theme.line)
 
                 Button {
-                    message = "iOS 版备份正在接入，会兼容 Android 的 .sxj 文件。"
+                    Task {
+                        let granted = await NotificationScheduler.requestAuthorization()
+                        if granted {
+                            notificationStatus = "已开启"
+                            NotificationScheduler.reschedule(store.data)
+                        } else {
+                            notificationStatus = "未开启"
+                            message = "通知权限没有开启，可以在系统设置里为随心记打开通知。"
+                        }
+                    }
                 } label: {
-                    ProfileRow(icon: "externaldrive", title: "备份与恢复", value: "即将接入")
+                    ProfileRow(
+                        icon: "bell.badge",
+                        title: "通知权限",
+                        value: notificationStatus
+                    )
                 }
                 .buttonStyle(.plain)
 
                 Divider().overlay(Theme.line)
 
+                HStack(spacing: 12) {
+                    Image(systemName: "lock.shield")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(Theme.sage)
+                        .frame(width: 24)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("应用锁")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(Theme.ink)
+                        Text("启动时用面容 ID 或设备密码解锁")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Theme.secondary)
+                    }
+                    Spacer()
+                    Toggle("", isOn: $appLockEnabled)
+                        .labelsHidden()
+                        .tint(Theme.sage)
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+
+                Divider().overlay(Theme.line)
+
                 Button {
-                    message = "应用锁会在本机使用 Face ID / Touch ID 验证，不上传任何信息。"
+                    message = "iOS 版备份正在接入，会兼容 Android 的 .sxj 文件。"
                 } label: {
-                    ProfileRow(icon: "lock.shield", title: "应用锁", value: "即将接入")
+                    ProfileRow(icon: "externaldrive", title: "备份与恢复", value: "即将接入")
                 }
                 .buttonStyle(.plain)
 
@@ -137,6 +176,18 @@ struct ProfileView: View {
             Button("好", role: .cancel) { message = nil }
         } message: {
             Text(message ?? "")
+        }
+        .task {
+            let status = await NotificationScheduler.authorizationStatus()
+            notificationStatus = statusText(status)
+        }
+    }
+
+    private func statusText(_ status: UNAuthorizationStatus) -> String {
+        switch status {
+        case .authorized, .provisional, .ephemeral: return "已开启"
+        case .denied: return "已关闭"
+        default: return "未开启"
         }
     }
 

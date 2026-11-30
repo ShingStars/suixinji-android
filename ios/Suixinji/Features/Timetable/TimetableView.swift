@@ -45,6 +45,7 @@ struct TimetableView: View {
                     Button("新建学期") { showTermEditor = true }
                         .buttonStyle(PrimaryButtonStyle())
                         .padding(.horizontal, 40)
+                        .accessibilityIdentifier("term.new")
                     Spacer()
                 }
             }
@@ -150,6 +151,7 @@ struct TimetableView: View {
                     .font(.system(size: 13, weight: .semibold))
             }
             .foregroundStyle(Theme.sageDark)
+            .accessibilityIdentifier("timetable.addCourse")
         }
     }
 
@@ -416,6 +418,7 @@ struct TermEditorView: View {
             Form {
                 Section("学期信息") {
                     TextField("学期名称", text: $title)
+                        .accessibilityIdentifier("term.title")
                     DatePicker("开学日期", selection: $startDate, displayedComponents: .date)
                     Stepper("教学周数 \(weeks) 周", value: $weeks, in: 1...30)
                 }
@@ -433,6 +436,7 @@ struct TermEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }
+                        .accessibilityIdentifier("term.save")
                         .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
@@ -489,8 +493,10 @@ struct CourseEditorView: View {
             Form {
                 Section("课程") {
                     TextField("课程名称", text: $title)
+                        .accessibilityIdentifier("course.title")
                     TextField("教师", text: $teacher)
                     TextField("教室", text: $room)
+                        .accessibilityIdentifier("course.room")
                 }
 
                 Section("时间") {
@@ -564,6 +570,7 @@ struct CourseEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }
+                        .accessibilityIdentifier("course.save")
                         .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }

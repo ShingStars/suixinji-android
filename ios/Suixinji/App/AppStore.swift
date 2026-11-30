@@ -14,6 +14,10 @@ final class AppStore: ObservableObject {
         let url = fileURL ?? AppStore.defaultFileURL()
         self.fileURL = url
 
+        if ProcessInfo.processInfo.arguments.contains("-uitest-reset") {
+            try? FileManager.default.removeItem(at: url)
+        }
+
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         self.encoder = encoder
@@ -50,6 +54,7 @@ final class AppStore: ObservableObject {
         do {
             let encoded = try encoder.encode(data)
             try encoded.write(to: fileURL, options: .atomic)
+            NotificationScheduler.reschedule(data)
         } catch {
             errorMessage = "保存失败：\(error.localizedDescription)"
         }
